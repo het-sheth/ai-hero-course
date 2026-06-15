@@ -1,5 +1,7 @@
 # Course log
 
+* [2026-06-15 · Steering an agent with CLAUDE.md](/log/2026-06-15.md) - Day 2 continues — built a lesson-bookmarks feature while steering Claude away from the codebase's positional-parameter habit toward object parameters; learned the notice → rule → /memory → verify loop.
+
 * [2026-06-14 · Grill→Execute→Clear, Compaction, Handing Off (Day 1 done)](/log/2026-06-14.md) - Day 1 wraps — the core session loop (/grill-me then execute), Compaction (summarize to keep going; clean context beats repeated compaction), and Handing Off (/handoff into a fresh window — compaction's output without the sediment).
 * [2026-06-13 · Build A Feature + Non-Determinism](/log/2026-06-13.md) - Day 1 continues — built my first feature with Claude Code (a course star-rating system) in observation mode, then a detour on why agents are non-deterministic. Both grounded in their lesson transcripts under raw/.
 * [2026-06-09 · GTK Claude Code primer + Day 1 begins](/log/2026-06-09.md) - Finished the Getting to Know Claude Code primer (prompting, IDE, rewind/resume, bash, permissions), then opened Day 1 · Fundamentals with the two foundational lessons — the constraints of LLMs and what subagents are. Each lesson grounded in its transcript under raw/.
