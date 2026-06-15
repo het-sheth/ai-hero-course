@@ -193,3 +193,227 @@ All coding standards for this project live in the `coding-standards` skill at
 
 **Load that skill** before writing code, reviewing changes, or answering questions about conventions.
 ```
+
+---
+
+## SOLUTION WALKTHROUGH (video page — "Using Skills For Steering Solution")
+
+### The dictation prompt Matt used
+
+> I would like to take the instructions in CLAUDE.md and create a skill called coding-standards,
+> which takes all of those disparate instructions and groups them together into different buckets.
+> For instance, we have some that are more useful for the backend, some that are more useful for the
+> frontend, and I want to create reference documents outside of the skill that the skill then
+> references. This skill should be used whenever we reference coding standards, whenever we need to
+> conduct a review, and whenever we do implementation, so this should be front and center of the
+> LLM's mind. Once we've taken all of the stuff out of CLAUDE.md, we should be able to just delete
+> CLAUDE.md or maybe leave a context pointer from CLAUDE.md to this skill.
+
+### Building the skill structure
+
+The agent grouped the rules into **five reference files** and created a concise SKILL.md that points
+to them:
+
+- database.md — All the database coding standards
+- frontend-and-ui.md — Frontend and UI patterns
+- routes-and-forms.md — Routes and forms handling
+- services-and-testing.md — Services and testing standards
+- typescript.md — TypeScript conventions
+
+"This is much more organized. Now the agent can pull what it needs when it needs it."
+
+### Simplifying CLAUDE.md
+
+CLAUDE.md is now a tiny pointer focusing on the /coding-standards skill:
+
+> Load that skill before writing code, reviewing changes, or answering questions about conventions.
+
+The skill description itself was too large, so tighten it — from "Project coding standards for this
+React Router v7 + Drizzle + SQLite codebase…" to just "Project coding standards for this codebase…".
+"We don't need to list everything the description covers." Remove redundant lines like "read the
+relevant reference file before producing code" — that's implied by the skill's purpose. Now the
+skill is nice and short. The description will be loaded directly into the context window, which is
+handy. The skill is really just a set of reference files that link out to the coding standards.
+
+### Context Architecture
+
+The setup is "kind of like a file system where the agent can pull more information as it needs." The
+agent sees the skill description straight away; that skill description can then link to the SKILL.md
+file, which can then link to the reference files. Matt calls these little links **"context pointers"**
+because they point to something interesting that the agent might need for its context.
+
+### Context Pointer In Claude Code
+
+By adding an extra little pointer in CLAUDE.md, you get to do **double duty**: the thing in CLAUDE.md
+links to the skill, as well as the skill description. This makes it more likely the skill is picked
+up — it's got **two context pointers** pointing to it. Because everything is saved in reference
+files, if those reference files grow, it doesn't bloat the parent's context — the agent only uses
+the stuff it needs when it needs it.
+
+### Using this skill
+
+Recommended for any manual reviews — just say: "Review this code, use the /coding-standards skill."
+
+### Benefits of this approach
+
+A great way to build up documentation about what you want your codebase to look like without
+drowning your CLAUDE.md file. You could even share it across an organization so everyone uses the
+same coding standards and all the repos mostly look the same. The structure is:
+
+- Organized by domain — each reference file covers a specific area
+- Lightweight — the main skill description stays concise
+- Reusable — share across teams and projects
+- Scalable — reference files grow without bloating the parent context
+
+---
+
+## SOLUTION ARTIFACTS — the five reference files, VERBATIM (from `05bedb0`)
+
+### typescript.md (verbatim)
+
+    # TypeScript conventions
+
+    ## Object parameters for same-typed args
+
+    When a function has more than one parameter of the same type (e.g. multiple `string`s), use a single object parameter instead of positional parameters.
+
+    ```ts
+    // BAD
+    const addUserToPost = (userId: string, postId: string) => {};
+
+    // GOOD
+    const addUserToPost = (opts: { userId: string; postId: string }) => {};
+    ```
+
+    ## No `any`
+
+    Don't use `any`. If you're unsure of a type, check the Drizzle schema or use `typeof` inference.
+
+    ## Import alias
+
+    Use the `~/*` alias for anything inside `/app`. No relative imports like `../../lib/utils` — use `~/lib/utils`.
+
+### database.md (verbatim)
+
+    # Database & schema
+
+    SQLite via better-sqlite3 + Drizzle. The db instance is initialized in `app/db/index.ts` with WAL mode and foreign keys enabled. Don't create new `Database` connections in service code unless you have a really good reason.
+
+    ## IDs
+
+    Always `integer().primaryKey({ autoIncrement: true })`. No UUIDs.
+
+    ## Timestamps
+
+    Stored as ISO strings in `text` columns — not unix timestamps, not integers.
+
+    ```ts
+    createdAt: text("created_at").$defaultFn(() => new Date().toISOString()),
+    ```
+
+    ## Booleans
+
+    Integers with Drizzle's `mode: "boolean"`:
+
+    ```ts
+    pppEnabled: integer("ppp_enabled", { mode: "boolean" }),
+    ```
+
+    ## Soft deletes
+
+    Use a nullable `text("deleted_at")` column. Don't actually delete rows. See `lessonComments` in the schema for a reference.
+
+    ## Prices
+
+    Stored in cents as integers. Use `formatPrice()` from `~/lib/utils` to display — it handles the "Free" case for `0`/`null`.
+
+### services-and-testing.md (verbatim)
+
+    # Services & testing
+
+    ## Services need tests
+
+    Anything named like a service (e.g. `authTokenService.ts`) must have an accompanying `.test.ts` file.
+
+    ## Tagged result pattern
+
+    For discriminated results from services (not validation), use:
+
+    ```ts
+    { ok: true, ... } | { ok: false, error: string }
+    ```
+
+    See `couponService` for a reference.
+
+    ## Vitest setup
+
+    Tests use vitest with globals. Every test file mocks the db module **before** importing the service under test:
+
+    ```ts
+    let testDb: ReturnType<typeof createTestDb>;
+
+    vi.mock("~/db", () => ({
+      get db() {
+        return testDb;
+      },
+    }));
+    ```
+
+    In `beforeEach`, use `createTestDb()` and `seedBaseData()` from `~/test/setup`.
+
+    The `vi.mock` call must be placed before the import of the service under test.
+
+### routes-and-forms.md (verbatim)
+
+    # Routes & forms
+
+    ## React Router v7
+
+    File-based routing. Routes live in `app/routes/`. Each file may export `loader`, `action`, `default` (component), `meta`, and `ErrorBoundary`.
+
+    Don't put business logic directly in routes — call into services.
+
+    ## Form / param validation
+
+    Use these helpers from `~/lib/validation`. All return `{ success, data, errors }`.
+
+    - `parseFormData(formData, zodSchema)` — for route `action` form submissions
+    - `parseParams(params, zodSchema)` — for route params
+    - `parseJsonBody(request, zodSchema)` — for JSON request bodies
+
+    ## Multiple intents in one action
+
+    When a route action handles multiple submissions (e.g. "mark complete" and "delete comment" buttons on the same page), use a Zod discriminated union on an `intent` field:
+
+    ```ts
+    const schema = z.discriminatedUnion("intent", [
+      z.object({ intent: z.literal("mark-complete") }),
+      z.object({
+        intent: z.literal("delete-comment"),
+        commentId: z.coerce.number(),
+      }),
+    ]);
+    ```
+
+    ## Auth
+
+    Cookie-based via `~/lib/session`. In loaders and actions, use `getCurrentUserId(request)` — returns `number | null`. Redirect to `/login` if `null`.
+
+### frontend-and-ui.md (verbatim)
+
+    # Frontend & UI
+
+    ## Combining tailwind classes
+
+    Use `cn()` from `~/lib/utils` — it's clsx + tailwind-merge.
+
+    ## Component layout
+
+    - Shadcn components: `app/components/ui/`
+    - Custom components: directly in `app/components/`
+
+    Don't nest component folders deeper than that.
+
+    ## Prices
+
+    Display prices via `formatPrice()` from `~/lib/utils`. Prices are stored in cents as integers; `formatPrice` handles the "Free" case for `0`/`null`.

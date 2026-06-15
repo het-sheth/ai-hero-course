@@ -123,3 +123,42 @@ All coding standards for this project live in the `coding-standards` skill at
 
 Same knowledge, available on demand, **off the always-on context budget.** That's progressive
 disclosure made real — and the answer to "keep CLAUDE.md tiny" without losing any of the rules.
+
+## Context pointers — the mental model
+
+Matt's framing in the solution: the whole setup is **"like a file system where the agent can pull
+more information as it needs."** Each little link in the chain is a **context pointer** — something
+that points at content the agent *might* want to pull into context.
+
+```text title="The pull chain"
+agent → skill description → SKILL.md → reference file
+        (always visible)    (one hop)   (one more hop)
+```
+
+> [!TIP] Double duty: point at the skill twice
+> Leaving a pointer in CLAUDE.md is deliberate. Now the skill is reachable from **two** context
+> pointers — the **CLAUDE.md line** *and* the always-loaded **skill description** — which makes it
+> **more likely to get picked up** when relevant. The CLAUDE.md pointer isn't redundant with the
+> skill; it's a second road to it.
+
+Because the rules live in reference files behind these pointers, **growing a reference file never
+bloats the parent's context** — the agent only loads what it needs, when it needs it.
+
+> [!NOTE] Tighten the description, it's always-on
+> The skill *description* is the one part that loads into context by default, so Matt trims it: from
+> "Project coding standards for this **React Router v7 + Drizzle + SQLite** codebase…" down to
+> "Project coding standards for this codebase…", and drops belt-and-braces lines like "read the
+> relevant reference file before producing code" (implied by the skill's purpose).
+
+## Why this pattern is worth it
+
+A way to build up documentation of what you want your codebase to look like **without drowning
+CLAUDE.md** — and something you can **share across an org** so every repo follows the same standards:
+
+- **Organized by domain** — each reference file covers one area
+- **Lightweight** — the always-on description stays concise
+- **Reusable** — share across teams and projects
+- **Scalable** — reference files grow without bloating the parent context
+
+In practice, reach for it on manual reviews too: *"Review this code, use the /coding-standards
+skill."*
