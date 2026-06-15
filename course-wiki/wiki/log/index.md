@@ -1,6 +1,6 @@
 # Course log
 
-* [2026-06-15 · Steering with CLAUDE.md → Progressive Disclosure → Skills](/log/2026-06-15.md) - Day 2 continues — built a lesson-bookmarks feature while steering Claude toward object parameters (notice → rule → /memory → verify), then the full steering arc: progressive disclosure, what agent skills are, and the payoff — extracting the 99-line CLAUDE.md into a /coding-standards skill (5-line pointer), grounded in cohort commits 04.05.01/02.
+* [2026-06-15 · Day 2 Steering complete](/log/2026-06-15.md) - The full steering arc — built lesson-bookmarks while steering Claude toward object parameters (notice → rule → /memory → verify), then progressive disclosure, what agent skills are, the payoff (extracting the 99-line CLAUDE.md into a /coding-standards skill behind context pointers, grounded in cohort 04.05.01/02), and finally automatic memory: steering that writes itself, prune it before it goes stale.
 
 * [2026-06-14 · Grill→Execute→Clear, Compaction, Handing Off (Day 1 done)](/log/2026-06-14.md) - Day 1 wraps — the core session loop (/grill-me then execute), Compaction (summarize to keep going; clean context beats repeated compaction), and Handing Off (/handoff into a fresh window — compaction's output without the sediment).
 * [2026-06-13 · Build A Feature + Non-Determinism](/log/2026-06-13.md) - Day 1 continues — built my first feature with Claude Code (a course star-rating system) in observation mode, then a detour on why agents are non-deterministic. Both grounded in their lesson transcripts under raw/.
